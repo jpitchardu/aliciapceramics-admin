@@ -4,6 +4,7 @@ import { useCompleteOrder } from "@/hooks/useCompleteOrder";
 import { useOrderDetail } from "@/hooks/useOrderDetail";
 import { useUpdateDueDate } from "@/hooks/useUpdateDueDate";
 import { useUpdateOrderDetailProgress } from "@/hooks/useUpdateOrderDetailProgress";
+import { useUpdateOrderNotes } from "@/hooks/useUpdateOrderNotes";
 import { theme } from "@/theme";
 import * as Clipboard from "expo-clipboard";
 import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
@@ -18,6 +19,7 @@ export function useOrderDetailScreen() {
   const completeOrderMutation = useCompleteOrder();
   const updateDueDateMutation = useUpdateDueDate();
   const updateProgressMutation = useUpdateOrderDetailProgress(id);
+  const updateNotesMutation = useUpdateOrderNotes();
   const navigation = useNavigation();
   const router = useRouter();
 
@@ -142,6 +144,21 @@ export function useOrderDetailScreen() {
     [updateProgressMutation],
   );
 
+  const handleSaveNotes = useCallback(
+    (notes: string | null) => {
+      if (!orderResponse.data) return;
+      updateNotesMutation.mutate(
+        { orderId: orderResponse.data.id, notes },
+        {
+          onError: (error) => {
+            Alert.alert("Error", `Failed to save notes: ${error.message}`);
+          },
+        },
+      );
+    },
+    [orderResponse.data, updateNotesMutation],
+  );
+
   const order = orderResponse.data;
   const isStorefrontOrder = order ? !order.customers : false;
 
@@ -158,12 +175,14 @@ export function useOrderDetailScreen() {
     statusBadgeColor,
     isCancelPending: cancelOrderMutation.isPending,
     isCompletePending: completeOrderMutation.isPending,
+    isNotesPending: updateNotesMutation.isPending,
     openMessagingScreen,
     copyPhoneToClipboard,
     handleCancelOrder,
     handleCompleteOrder,
     openDatePicker,
     handleUpdateProgress,
+    handleSaveNotes,
   };
 }
 

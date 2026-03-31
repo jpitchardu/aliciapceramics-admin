@@ -1,5 +1,5 @@
 import { Box, Text } from "@/components";
-import { TaskCard } from "@/components/dashboard/TaskCard";
+import { OrderSummaryCard } from "@/components/dashboard/OrderSummaryCard";
 import { ErrorState } from "@/ui/ErrorState";
 import { LoadingState } from "@/ui/LoadingState";
 import { useDashboardScreen } from "./useDashboardScreen";
@@ -10,19 +10,15 @@ import { useRouter } from "expo-router";
 
 export default function Dashboard() {
   const router = useRouter();
-  const {
-    tasks,
-    isLoading,
-    isError,
-    error,
-    isRegenerating,
-    onOrderPress,
-    onCompleteTask,
-    onRegenerateSchedule,
-  } = useDashboardScreen();
+  const { orders, isLoading, isError, error, onOrderPress } =
+    useDashboardScreen();
 
   if (isError) {
-    return <ErrorState message={`Error loading dashboard: ${JSON.stringify(error)}`} />;
+    return (
+      <ErrorState
+        message={`Error loading dashboard: ${JSON.stringify(error)}`}
+      />
+    );
   }
 
   if (isLoading) {
@@ -42,57 +38,34 @@ export default function Dashboard() {
           Dashboard
         </Text>
         <Box padding="m" gap="l">
-          {tasks && tasks.length > 0 && (
-            <Box gap="s">
-              <Box
-                flexDirection="row"
-                alignItems="center"
-                justifyContent="space-between"
-              >
-                <Text variant="heading">
-                  Today&apos;s Tasks ({tasks.length})
-                </Text>
-                <TouchableOpacity
-                  onPress={onRegenerateSchedule}
-                  disabled={isRegenerating}
-                >
-                  <Box
-                    backgroundColor="input500"
-                    paddingHorizontal="m"
-                    paddingVertical="s"
-                    borderRadius="m"
-                    opacity={isRegenerating ? 0.5 : 1}
-                  >
-                    <Text variant="button" color="neutral50" fontSize={10}>
-                      {isRegenerating ? "REGENERATING..." : "REGENERATE"}
-                    </Text>
-                  </Box>
-                </TouchableOpacity>
-              </Box>
+          <Box gap="s">
+            <Text variant="heading">
+              Upcoming Orders
+              {orders && orders.length > 0 ? ` (${orders.length})` : ""}
+            </Text>
+
+            {orders && orders.length > 0 ? (
               <Box gap="s">
-                {tasks.map((task) => (
-                  <TaskCard
-                    key={task.id}
-                    task={task}
+                {orders.map((order) => (
+                  <OrderSummaryCard
+                    key={order.id}
+                    order={order}
                     onPress={onOrderPress}
-                    onComplete={onCompleteTask}
                   />
                 ))}
               </Box>
-            </Box>
-          )}
-
-          {(!tasks || tasks.length === 0) && (
-            <Box
-              justifyContent="center"
-              alignItems="center"
-              paddingVertical="xl"
-            >
-              <Text variant="heading" color="primary900" textAlign="center">
-                All caught up! 🎉
-              </Text>
-            </Box>
-          )}
+            ) : (
+              <Box
+                justifyContent="center"
+                alignItems="center"
+                paddingVertical="xl"
+              >
+                <Text variant="heading" color="primary900" textAlign="center">
+                  No upcoming orders!
+                </Text>
+              </Box>
+            )}
+          </Box>
 
           <Box gap="s" marginTop="l">
             <Text variant="heading">Quick Actions</Text>

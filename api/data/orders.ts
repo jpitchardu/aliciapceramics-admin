@@ -8,9 +8,10 @@ export type Order = {
   type: string | null;
   due_date: string | null;
   timeline: string | null;
+  notes: string | null;
   bulk_commission_code_id: string | null;
   customers: { name: string } | null;
-  order_details: { id: string; quantity: number; type: string }[];
+  order_details: { id: string; quantity: number; completed_quantity: number | null; type: string }[];
 };
 
 export type OrderWithDetails = Tables<"orders"> & {
@@ -31,6 +32,7 @@ export async function fetchOrders() {
       type,
       due_date,
       timeline,
+      notes,
       bulk_commission_code_id,
       customers (
         name
@@ -38,11 +40,46 @@ export async function fetchOrders() {
       order_details (
         id,
         quantity,
+        completed_quantity,
         type
       )
     `
     )
     .order("created_at", { ascending: false });
+
+  if (error) throw error;
+
+  return data as Order[];
+}
+
+export async function fetchUpcomingOrders() {
+  const client = getAliciapCeramicsSubaseClient();
+
+  const { data, error } = await client
+    .from("orders")
+    .select(
+      `
+      id,
+      status,
+      name,
+      type,
+      due_date,
+      timeline,
+      notes,
+      customers (
+        name
+      ),
+      order_details (
+        id,
+        quantity,
+        completed_quantity,
+        type
+      )
+    `
+    )
+    .not("status", "in", '("completed","cancelled")')
+    .order("due_date", { ascending: true, nullsFirst: false })
+    .limit(5);
 
   if (error) throw error;
 
@@ -110,6 +147,21 @@ export async function updateOrderDueDate(
   const { data, error } = await client
     .from("orders")
     .update({ due_date: dueDateString })
+    .eq("id", orderId)
+    .select()
+    .single();
+
+  if (error) throw error;
+
+  return data as OrderWithDetails;
+}
+
+export async function updateOrderNotes(orderId: string, notes: string | null) {
+  const client = getAliciapCeramicsSubaseClient();
+
+  const { data, error } = await client
+    .from("orders")
+    .update({ notes })
     .eq("id", orderId)
     .select()
     .single();
