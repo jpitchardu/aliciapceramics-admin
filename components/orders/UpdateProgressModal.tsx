@@ -1,7 +1,7 @@
-import { Box, Text, TextInput } from "@/components";
+import { Box, Text } from "@/components";
 import { Tables } from "@/api/dbTypes";
 import { useState } from "react";
-import { Modal, TouchableOpacity, ScrollView, Alert } from "react-native";
+import { Modal, TouchableOpacity, ScrollView } from "react-native";
 
 interface UpdateProgressModalProps {
   visible: boolean;
@@ -29,28 +29,14 @@ export function UpdateProgressModal({
   onCancel,
 }: UpdateProgressModalProps) {
   const [selectedStatus, setSelectedStatus] = useState(piece.status || "pending");
-  const [completedQty, setCompletedQty] = useState(
-    piece.completed_quantity?.toString() || "0"
-  );
+  const [completedQty, setCompletedQty] = useState(piece.completed_quantity ?? 0);
+
+  const decrement = () => setCompletedQty((q) => Math.max(0, q - 1));
+  const increment = () => setCompletedQty((q) => Math.min(piece.quantity, q + 1));
 
   const handleConfirm = () => {
-    const qty = parseInt(completedQty, 10);
-
-    if (isNaN(qty) || qty < 0) {
-      Alert.alert("Invalid Quantity", "Please enter a valid number for completed quantity.");
-      return;
-    }
-
-    if (qty > piece.quantity) {
-      Alert.alert(
-        "Invalid Quantity",
-        `Completed quantity (${qty}) cannot exceed total quantity (${piece.quantity}).`
-      );
-      return;
-    }
-
     const statusChanged = selectedStatus !== piece.status;
-    const qtyChanged = qty !== (piece.completed_quantity || 0);
+    const qtyChanged = completedQty !== (piece.completed_quantity ?? 0);
 
     if (!statusChanged && !qtyChanged) {
       onCancel();
@@ -59,7 +45,7 @@ export function UpdateProgressModal({
 
     onConfirm(
       statusChanged ? selectedStatus : undefined,
-      qtyChanged ? qty : undefined
+      qtyChanged ? completedQty : undefined
     );
   };
 
@@ -101,6 +87,55 @@ export function UpdateProgressModal({
                   <Text variant="body" color="neutral600">
                     Total: {piece.quantity} pieces
                   </Text>
+                </Box>
+              </Box>
+
+              <Box gap="s">
+                <Text variant="label">Completed</Text>
+                <Box
+                  flexDirection="row"
+                  alignItems="center"
+                  justifyContent="center"
+                  gap="l"
+                >
+                  <TouchableOpacity onPress={decrement} disabled={completedQty === 0}>
+                    <Box
+                      width={48}
+                      height={48}
+                      backgroundColor={completedQty === 0 ? "neutral200" : "input500"}
+                      borderRadius="m"
+                      justifyContent="center"
+                      alignItems="center"
+                    >
+                      <Text variant="heading" fontSize={24} color={completedQty === 0 ? "neutral600" : "primary900"}>
+                        −
+                      </Text>
+                    </Box>
+                  </TouchableOpacity>
+
+                  <Box alignItems="center">
+                    <Text variant="heading" fontSize={32}>
+                      {completedQty}
+                    </Text>
+                    <Text variant="label" color="neutral600" fontSize={10}>
+                      of {piece.quantity}
+                    </Text>
+                  </Box>
+
+                  <TouchableOpacity onPress={increment} disabled={completedQty === piece.quantity}>
+                    <Box
+                      width={48}
+                      height={48}
+                      backgroundColor={completedQty === piece.quantity ? "neutral200" : "input500"}
+                      borderRadius="m"
+                      justifyContent="center"
+                      alignItems="center"
+                    >
+                      <Text variant="heading" fontSize={24} color={completedQty === piece.quantity ? "neutral600" : "primary900"}>
+                        +
+                      </Text>
+                    </Box>
+                  </TouchableOpacity>
                 </Box>
               </Box>
 
@@ -149,16 +184,6 @@ export function UpdateProgressModal({
               </Box>
 
               <Box gap="s">
-                <Text variant="label">Completed Quantity</Text>
-                <TextInput
-                  value={completedQty}
-                  onChangeText={setCompletedQty}
-                  keyboardType="number-pad"
-                  placeholder="0"
-                />
-              </Box>
-
-              <Box gap="s">
                 <TouchableOpacity onPress={handleConfirm}>
                   <Box
                     backgroundColor="interactive500"
@@ -198,3 +223,4 @@ export function UpdateProgressModal({
     </Modal>
   );
 }
+
