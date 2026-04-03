@@ -345,6 +345,7 @@ export type Database = {
           inspiration: string
           last_message_at: string | null
           name: string | null
+          notes: string | null
           special_considerations: string | null
           status: string | null
           status_updated_at: string | null
@@ -364,6 +365,7 @@ export type Database = {
           inspiration: string
           last_message_at?: string | null
           name?: string | null
+          notes?: string | null
           special_considerations?: string | null
           status?: string | null
           status_updated_at?: string | null
@@ -383,6 +385,7 @@ export type Database = {
           inspiration?: string
           last_message_at?: string | null
           name?: string | null
+          notes?: string | null
           special_considerations?: string | null
           status?: string | null
           status_updated_at?: string | null

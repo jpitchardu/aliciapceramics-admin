@@ -5,7 +5,9 @@ import { DragHandle } from "@/ui/DragHandle";
 import { ErrorState } from "@/ui/ErrorState";
 import { LoadingState } from "@/ui/LoadingState";
 import { useOrderDetailScreen, formatDueDate } from "./useOrderDetailScreen";
-import { ScrollView, TouchableOpacity } from "react-native";
+import { ScrollView, TextInput, TouchableOpacity } from "react-native";
+import { theme } from "@/theme";
+import { useState } from "react";
 
 export default function OrderDetail() {
   const {
@@ -17,13 +19,17 @@ export default function OrderDetail() {
     statusBadgeColor,
     isCancelPending,
     isCompletePending,
+    isNotesPending,
     openMessagingScreen,
     copyPhoneToClipboard,
     handleCancelOrder,
     handleCompleteOrder,
     openDatePicker,
     handleUpdateProgress,
+    handleSaveNotes,
   } = useOrderDetailScreen();
+
+  const [notesInput, setNotesInput] = useState<string | undefined>(undefined);
 
   if (isError) {
     return <ErrorState message={error?.message} />;
@@ -93,6 +99,43 @@ export default function OrderDetail() {
                 <Text variant="body">{order.special_considerations}</Text>
               </>
             ) : null}
+
+            <Box gap="s">
+              <Text variant="label">Notes</Text>
+              <TextInput
+                multiline
+                value={notesInput ?? (order.notes || "")}
+                onChangeText={setNotesInput}
+                placeholder="Add notes about this order..."
+                placeholderTextColor={theme.colors.neutral700}
+                style={{
+                  backgroundColor: theme.colors.input400,
+                  borderRadius: theme.borderRadii.l,
+                  padding: theme.spacing.m,
+                  fontSize: 16,
+                  fontFamily: "Poppins",
+                  color: theme.colors.primary900,
+                  minHeight: 80,
+                  textAlignVertical: "top",
+                }}
+              />
+              <TouchableOpacity
+                onPress={() => handleSaveNotes(notesInput ?? order.notes)}
+                disabled={isNotesPending || notesInput === undefined}
+              >
+                <Box
+                  backgroundColor="primary900"
+                  padding="s"
+                  borderRadius="m"
+                  opacity={isNotesPending || notesInput === undefined ? 0.4 : 1}
+                  alignItems="center"
+                >
+                  <Text variant="button" color="neutral50" fontSize={12}>
+                    {isNotesPending ? "saving..." : "save notes"}
+                  </Text>
+                </Box>
+              </TouchableOpacity>
+            </Box>
 
             {!isStorefrontOrder && (
               <Box gap="s">
