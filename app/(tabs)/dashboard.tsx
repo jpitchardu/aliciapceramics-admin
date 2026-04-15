@@ -2,7 +2,7 @@ import { Box, Text } from "@/components";
 import { OrderSummaryCard } from "@/components/dashboard/OrderSummaryCard";
 import { ErrorState } from "@/ui/ErrorState";
 import { LoadingState } from "@/ui/LoadingState";
-import { useDashboardScreen } from "./useDashboardScreen";
+import { useDashboardScreen } from "@/hooks/screens/useDashboardScreen";
 import { theme } from "@/theme";
 import { ScrollView, TouchableOpacity } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";

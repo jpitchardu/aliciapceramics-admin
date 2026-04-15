@@ -5,7 +5,7 @@ import { FilterPill } from "@/ui/FilterPill";
 import { FilterPillBar } from "@/ui/FilterPillBar";
 import { LoadingState } from "@/ui/LoadingState";
 import { ScreenContainer } from "@/ui/ScreenContainer";
-import { useBulkCodesScreen } from "./useBulkCodesScreen";
+import { useBulkCodesScreen } from "@/hooks/screens/useBulkCodesScreen";
 import { ScrollView } from "react-native";
 
 export default function BulkCodesScreen() {
