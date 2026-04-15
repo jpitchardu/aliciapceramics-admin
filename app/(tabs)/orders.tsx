@@ -5,7 +5,7 @@ import { FilterPill } from "@/ui/FilterPill";
 import { FilterPillBar } from "@/ui/FilterPillBar";
 import { LoadingState } from "@/ui/LoadingState";
 import { ScreenContainer } from "@/ui/ScreenContainer";
-import { useOrdersScreen } from "./useOrdersScreen";
+import { useOrdersScreen } from "@/hooks/screens/useOrdersScreen";
 import { ScrollView } from "react-native";
 
 export default function OrdersScreen() {
