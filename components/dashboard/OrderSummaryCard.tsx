@@ -15,8 +15,7 @@ type OrderSummaryCardProps = {
   onPress: (id: string) => void;
 };
 
-function formatDueDate(dateString: string | null): string {
-  if (!dateString) return "No due date";
+function formatDueDate(dateString: string): string {
   return new Date(dateString).toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
@@ -26,7 +25,7 @@ function formatDueDate(dateString: string | null): string {
 
 export function OrderSummaryCard({ order, onPress }: OrderSummaryCardProps) {
   const title = order.customers?.name || order.name || "Order";
-  const dateString = order.due_date || order.timeline;
+  const hasDueDate = order.due_date !== null;
 
   const pendingItems = order.order_details
     .map((detail) => ({
@@ -42,7 +41,7 @@ export function OrderSummaryCard({ order, onPress }: OrderSummaryCardProps) {
         padding="m"
         borderRadius="m"
         borderWidth={1}
-        borderColor="neutral200"
+        borderColor={hasDueDate ? "neutral200" : "alert600"}
         gap="s"
       >
         <Text variant="label" color="neutral600" fontSize={10}>
@@ -71,9 +70,15 @@ export function OrderSummaryCard({ order, onPress }: OrderSummaryCardProps) {
           )}
         </Box>
 
-        <Text variant="body" color="neutral700" fontSize={13}>
-          Due {formatDueDate(dateString)}
-        </Text>
+        {hasDueDate ? (
+          <Text variant="body" color="neutral700" fontSize={13}>
+            Due {formatDueDate(order.due_date)}
+          </Text>
+        ) : (
+          <Text variant="label" color="alert600" fontSize={10}>
+            No due date set
+          </Text>
+        )}
 
         {order.notes && order.notes.length > 0 ? (
           <Text variant="body" color="primary700" fontSize={13} numberOfLines={2}>
